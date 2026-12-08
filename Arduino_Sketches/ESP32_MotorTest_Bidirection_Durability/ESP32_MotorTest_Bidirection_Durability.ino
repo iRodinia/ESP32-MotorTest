@@ -13,10 +13,11 @@
 
 float motorVoltCritical = 21.5;
 uint16_t motorDShotVal = DSHOT_CMD_MOTOR_STOP;
-uint16_t motorMaxDShot = 500;  // a value between 1 to 1000, full throttle range is 1000
+uint16_t motorMaxDShot = 800;  // a value between 1 to 1000, full throttle range is 1000
 
 bool esc_connected = false;
 float volt_reading = 0.0;
+float current_reading = 0.0;
 float force_reading = 0.0;
 float rpm_estm = 0.0;
 
@@ -76,6 +77,7 @@ void SensorTask(void *pvParameters) {
             motorObserver.update(myEscData.erpm);
             rpm_estm = motorObserver.getRpm();
             volt_reading = myEscData.voltage;
+            current_reading = myEscData.current;
         }
 
         if (lastADCUpdate - time_now > 100) {
@@ -144,11 +146,11 @@ void loop()
         lastPrint = localT;
         currentT = (localT - startLT) / 1000.0;
         if (low_power_flag) {
-            Serial.println("Low Power.");
+            Serial.println("Low Power."); 
         }
         else {
-            Serial.printf("%.2f,%.2f,%d,%.2f,%.2f\n", currentT, volt_reading, motorDShotVal, rpm_estm, force_reading);
-            Serial2.printf("%.2f,%.2f,%d,%.2f,%.2f\n", currentT, volt_reading, motorDShotVal, rpm_estm, force_reading);
+            Serial.printf("%.2f,%.2f,%.2f,%d,%.2f,%.2f\n", currentT, volt_reading, current_reading, motorDShotVal, rpm_estm, force_reading);
+            Serial2.printf("%.2f,%.2f,%.2f,%d,%.2f,%.2f\n", currentT, volt_reading, current_reading, motorDShotVal, rpm_estm, force_reading);
         }
     }
 }

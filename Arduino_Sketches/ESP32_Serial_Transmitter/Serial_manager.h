@@ -23,7 +23,7 @@ void serial0CmdEvent() {
     }
     serial0_cmd[serial0_cmd_index] = inChar;
     serial0_cmd_index++;
-    if (inChar == '\n') {
+    if (inChar == '\n'|| inChar == '\r') {
       serial0_cmd[serial0_cmd_index] = '\0';
       parseSerial0Cmd(String(serial0_cmd));
       serial0_cmd_index = 0;
@@ -37,10 +37,11 @@ void serial0CmdEvent() {
 #define SERIAL1_BUF_SIZE 256
 
 char serial1_cmd[SERIAL1_BUF_SIZE];
-uint8_t serial1_cmd_index = 0;
+uint16_t serial1_cmd_index = 0;
 struct MCU_Sensors_Data {
   float lcaT = 0;  // in s
   float lastVol = 0;  // in V
+  float lastCur = 0;  // in A
   uint32_t lastCmd = 0;  // int [0-2047]
   float lastRpm = 0;  // in r/min
   float lastThr = 0;  // in N
@@ -50,7 +51,7 @@ bool parseSerial1Cmd(String command) {
   command.trim();
   if (command.length() == 0) return false;
 
-  const int FIELD_COUNT = 5;  // T, V, Cmd, Rpm, F
+  const int FIELD_COUNT = 6;  // T, V, A, Cmd, Rpm, F
   float fields[FIELD_COUNT];
   int   fieldIdx = 0;
   int   start    = 0;
@@ -78,9 +79,10 @@ bool parseSerial1Cmd(String command) {
 
   myEscData.lcaT = fields[0];
   myEscData.lastVol = fields[1];
-  myEscData.lastCmd = uint32_t(fields[2]);
-  myEscData.lastRpm = fields[3];
-  myEscData.lastThr = fields[4];
+  myEscData.lastCur = fields[2]
+  myEscData.lastCmd = uint32_t(fields[3]);
+  myEscData.lastRpm = fields[4];
+  myEscData.lastThr = fields[5];
 
   return true;
 }

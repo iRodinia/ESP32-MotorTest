@@ -169,7 +169,7 @@ void serial2CmdEvent() {
     }
     serial2_cmd[serial2_cmd_index] = inChar;
     serial2_cmd_index++;
-    if (inChar == '\n') {
+    if (inChar == '\n' || inChar == '\r') {
       serial2_cmd[serial2_cmd_index] = '\0';
       parseSerial0Cmd(String(serial2_cmd));
       serial2_cmd_index = 0;

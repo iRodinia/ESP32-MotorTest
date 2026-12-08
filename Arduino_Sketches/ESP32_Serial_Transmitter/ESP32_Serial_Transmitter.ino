@@ -77,9 +77,10 @@ void loop() {
     led_state = !led_state;
     digitalWrite(PIN_LED, led_state ? HIGH : LOW);
     Serial.printf(
-      "t=%.2fs | V=%.2fV | CMD=%d | RPM=%.1f | F=%.2fN\n",
+      "t=%.2fs | V=%.2fV | I=%.2fA | CMD=%d | RPM=%.1f | F=%.2fN\n",
       myEscData.lcaT,
       myEscData.lastVol,
+      myEscData.lastCur,
       myEscData.lastCmd,
       myEscData.lastRpm,
       myEscData.lastThr
@@ -91,10 +92,13 @@ void loop() {
   myScreen.updateData(myEscData.lastVol, myEscData.lastCmd, myEscData.lastRpm, myEscData.lastThr);
   myScreen.refresh();
 
-  delay(5);
+  delay(2);
 }
 
 void parseSerial0Cmd(String command) {
+    command.trim();
+    if (command.length() == 0) return;
+
     int target_speed = command.toInt();
     Serial1.printf("%d\n", target_speed);
 }
